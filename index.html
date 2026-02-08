@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сонячна система</title>
+
+<style>
+:root{
+  --bg:#0b0d17;
+  --panel:#13162b;
+  --gold:#f5c77a;
+  --text:#eef0ff;
+  --muted:#9aa0c3;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#1b1f3b,var(--bg));
+  color:var(--text);
+}
+
+header{
+  text-align:center;
+  padding:60px 20px 30px;
+}
+header h1{
+  font-size:2.6rem;
+}
+header span{color:var(--gold)}
+header p{margin-top:10px;color:var(--muted)}
+
+.wrapper{
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:40px;
+}
+
+@media(max-width:900px){
+  .wrapper{grid-template-columns:1fr}
+}
+
+.space{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  background:radial-gradient(circle,#0f1230,#0b0d17);
+  border-radius:24px;
+  overflow:hidden;
+}
+
+.sun{
+  position:absolute;
+  top:50%;left:50%;
+  width:90px;height:90px;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#fff2b0,#f7b733,#f39c12);
+  box-shadow:0 0 70px rgba(247,183,51,.8);
+}
+
+.orbit{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:50%;
+}
+
+.planet{
+  position:absolute;
+  border-radius:50%;
+}
+
+.info{
+  background:linear-gradient(180deg,#171a33,#12142a);
+  border-radius:24px;
+  padding:30px;
+}
+
+.info h2{
+  font-size:1.6rem;
+  margin-bottom:16px;
+}
+
+.card{
+  padding:14px 16px;
+  border-radius:14px;
+  background:rgba(255,255,255,.04);
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.3s;
+}
+.card:hover{background:rgba(255,255,255,.08)}
+.card strong{color:var(--gold)}
+.card p{font-size:.9rem;color:var(--muted);margin-top:4px}
+
+footer{
+  text-align:center;
+  padding:30px;
+  font-size:.85rem;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Сонячна <span>система</span></h1>
+  <p>Усі 8 планет навколо Сонця</p>
+</header>
+
+<section class="wrapper">
+
+  <div class="space" id="space">
+    <div class="sun"></div>
+  </div>
+
+  <div class="info">
+    <h2>Планети</h2>
+
+    <div class="card" onclick="highlight(0)"><strong>Меркурій</strong><p>Найближча до Сонця</p></div>
+    <div class="card" onclick="highlight(1)"><strong>Венера</strong><p>Найгарячіша планета</p></div>
+    <div class="card" onclick="highlight(2)"><strong>Земля</strong><p>Наш дім</p></div>
+    <div class="card" onclick="highlight(3)"><strong>Марс</strong><p>Червона планета</p></div>
+    <div class="card" onclick="highlight(4)"><strong>Юпітер</strong><p>Найбільший газовий гігант</p></div>
+    <div class="card" onclick="highlight(5)"><strong>Сатурн</strong><p>Планета з кільцями</p></div>
+    <div class="card" onclick="highlight(6)"><strong>Уран</strong><p>Обертаться «на боці»</p></div>
+    <div class="card" onclick="highlight(7)"><strong>Нептун</strong><p>Найвіддаленіша планета</p></div>
+  </div>
+
+</section>
+
+<footer>
+  © 2026 • Сонячна система
+</footer>
+
+<script>
+const data = [
+  {size:8,color:"#9aa0a6",orbit:120,speed:0.6},
+  {size:12,color:"#e0b15c",orbit:160,speed:0.5},
+  {size:13,color:"#4aa3ff",orbit:200,speed:0.45},
+  {size:11,color:"#c1440e",orbit:240,speed:0.4},
+  {size:26,color:"#d9a441",orbit:300,speed:0.3},
+  {size:22,color:"#d8c08a",orbit:360,speed:0.25},
+  {size:18,color:"#6fbfdc",orbit:420,speed:0.2},
+  {size:18,color:"#4b6cb7",orbit:480,speed:0.18}
+];
+
+const space = document.getElementById("space");
+const planets=[];
+
+data.forEach(d=>{
+  const orbit=document.createElement("div");
+  orbit.className="orbit";
+  orbit.style.width=orbit.style.height=d.orbit*2+"px";
+
+  const planet=document.createElement("div");
+  planet.className="planet";
+  planet.style.width=planet.style.height=d.size+"px";
+  planet.style.background=d.color;
+
+  orbit.appendChild(planet);
+  space.appendChild(orbit);
+
+  planets.push({orbit,planet,angle:Math.random()*360,speed:d.speed});
+});
+
+function animate(){
+  planets.forEach(p=>{
+    p.angle+=p.speed;
+    const r=p.orbit.offsetWidth/2;
+    const rad=p.angle*Math.PI/180;
+    p.planet.style.left=r+Math.cos(rad)*r-p.planet.offsetWidth/2+"px";
+    p.planet.style.top =r+Math.sin(rad)*r-p.planet.offsetHeight/2+"px";
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+function highlight(i){
+  planets[i].orbit.style.borderColor="rgba(245,199,122,.7)";
+  setTimeout(()=>planets[i].orbit.style.borderColor="rgba(255,255,255,.08)",700);
+}
+</script>
+
+</body>
+</html>
